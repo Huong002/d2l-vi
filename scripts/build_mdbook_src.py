@@ -24,7 +24,11 @@ WIDTH_RE = re.compile(r":width:\s*`[^`]+`")
 IMG_MD_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.S)
 INLINE_CODE_SPLIT_RE = re.compile(r"(`+[^`]*?`+)")
-INLINE_MATH_RE = re.compile(r"(?<!\\)\$(?!\s|\d[\d.,]*\b)([^\n$]+?)(?<!\s)\$")
+# Opening `$` must not be followed by whitespace and the closing `$` must not be
+# preceded by whitespace, which already rules out currency-like text. Pure-number
+# math such as $1$, $0.5$, $3\times 3$ must be converted too.
+INLINE_MATH_RE = re.compile(r"(?<![\\$])\$(?![\s$])((?:\\\$|[^\n$])+?)\s*\$(?!\$)")
+LATEX_HINT_RE = re.compile(r"[\\^_{}=]")
 
 
 def strip_comments(text: str) -> str:
@@ -140,6 +144,16 @@ def escape_inline_math_for_cmark(tex: str) -> str:
     return f"\\\\({out}\\\\)"
 
 
+def replace_inline_math(m: re.Match[str]) -> str:
+    inner = m.group(1)
+    whole = m.group(0)
+    # A space before the closing `$` is tolerated only for LaTeX-looking content,
+    # otherwise leave text like "$5 va $10" untouched.
+    if whole[:-1].endswith((" ", "\t")) and not LATEX_HINT_RE.search(inner):
+        return whole
+    return escape_inline_math_for_cmark(inner)
+
+
 def format_display_math_html(tex: str) -> str:
     # Remove blank lines inside $$...$$ so pulldown-cmark keeps the entire
     # <div class="math-display">...</div> as one contiguous HTML block.
@@ -205,7 +219,7 @@ def transform_prose_chunk(
     def replace_img(m: re.Match[str]) -> str:
         alt, src = m.group(1), m.group(2).strip()
         # Clean inline math inside alt text so Markdown alt doesn't break
-        alt_clean = alt.replace("\n", " ")
+        alt_clean = alt.replace("\n", " ").replace("$", "")
         if src.startswith(("http://", "https://")):
             return f"![{alt_clean}]({src})"
         norm = src.lstrip("./")
@@ -244,7 +258,7 @@ def transform_prose_chunk(
                     rebuilt.append(sp)
                 else:
                     rebuilt.append(
-                        INLINE_MATH_RE.sub(lambda mm: escape_inline_math_for_cmark(mm.group(1)), sp)
+                        INLINE_MATH_RE.sub(replace_inline_math, sp)
                     )
     out_chunk = "".join(rebuilt)
     for idx, html_block in enumerate(display_placeholders):
