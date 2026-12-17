@@ -1,0 +1,27 @@
+.math-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
+  margin: 0.9rem 0;
+}
+
+.content main img {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 6px;
+}
+
+.d2l-tab-badge {
+  display: inline-block;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  background: var(--quote-bg, rgba(128, 128, 128, 0.16));
+  border: 1px solid var(--quote-border, rgba(128, 128, 128, 0.35));
+}

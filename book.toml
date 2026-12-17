@@ -1,0 +1,19 @@
+[book]
+title = "Đắm mình vào Học Sâu (Dive into Deep Learning — Tiếng Việt)"
+authors = ["Aston Zhang", "Zachary C. Lipton", "Mu Li", "Alexander J. Smola", "MLBVN Team"]
+language = "vi"
+src = "mdbook_src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+mathjax-support = false
+additional-js = ["theme/mathjax-config.js"]
+additional-css = ["theme/custom.css"]
+git-repository-url = "https://github.com/Huong002/d2l-vi"
+
+[output.html.search]
+use-boolean-and = true
